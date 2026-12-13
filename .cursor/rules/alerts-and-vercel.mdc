@@ -1,0 +1,18 @@
+---
+description: One alert per change, and keep this bot off the shared Vercel quota and off other projects.
+alwaysApply: true
+---
+
+# Alerts, Vercel quota, other projects
+
+This bot shares a Vercel Hobby Fluid Active CPU budget of 4 hours per month with every other project on the team. Crossing it pauses all of them. The GitHub schedule in `.github/workflows/check.yml` is one call every five minutes, and it is currently switched off. Something else still calls `/api/check` about every minute. `lib/pace.js` makes those extra calls return before any network read, so a full pass happens at most once every four minutes. Do not remove that guard. Do not add a Vercel cron, a second scheduler, a retry loop, or a shorter interval.
+
+State lives in the existing Supabase tables `validator_alert_subs` and `validator_alert_status`. One row per chat, one row per vote account, overwritten in place. Do not add history tables, log storage, KV copies, or a row per check.
+
+One situation, one Telegram message. A mainnet balance note goes out once per epoch, after the balance settles, and again in that epoch when the advice changes between "nothing to send" and "send more", or when the vote account receives at least 0.5 SOL. Testnet gets voting alerts only. No testnet balance note. A version requirement is sent once. A delinquency is sent once until the node is voting again.
+
+Warming and cooling stake is one message when those amounts change. Stake accounts are a heavy read. The checker reads them for at most one mainnet validator, and at most once every 12 hours. That clock is `stakeRanAt` on the existing pace row, and the last amounts are `stakeCheckedAt` and `stakeMoveKey` on the existing status row. Do not read stake on every pass. Pressing Check or Stake in Telegram is the person asking, so that one read can stay.
+
+GitHub is not the running copy. Production is `validator-alert-bot.vercel.app`. A push does not update it. Update it with `npx vercel deploy --prod` from this project. Leave the working tree unpublished and Telegram keeps the old checker.
+
+Do not change the Open Solana Hub project, its bot token, or any table other than `validator_alert_subs` and `validator_alert_status`.

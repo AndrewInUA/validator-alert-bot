@@ -14,7 +14,7 @@ In a private chat with this bot:
 - `/watch testnet <vote account>`
 - `/list`
 - `/unwatch <vote account>`
-- `/check` to read every watched validator now
+- `/check` to read every watched validator now. When stake is cooling down, Check lists each pool, then each wallet, taking that SOL off. If no pool is leaving, it says so. Other sources means everything that is not the Foundation, pools included.
 
 The bot refuses a seed phrase or a keypair. The alarm is the **vote account**. The identity is read from the chain and is used only to say whether the machine is still online.
 
